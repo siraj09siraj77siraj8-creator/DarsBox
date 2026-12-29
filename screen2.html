@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DarsBox — سەرەکی</title>
+  <style>
+    :root {
+      --bg: #050d18;
+      --glass: rgba(15, 35, 58, 0.52);
+      --glass-hover: rgba(22, 52, 84, 0.72);
+      --line: rgba(255, 255, 255, 0.11);
+      --line-glow: rgba(0, 212, 198, 0.45);
+      --blue: #1d6fe8;
+      --teal: #00d4c6;
+      --cyan: #14f1d9;
+      --text: #f4f8fc;
+      --muted: #8ea5bc;
+      --danger: #ff4d6d;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse 75% 45% at 85% 0%, rgba(0, 212, 198, 0.22), transparent 60%),
+        radial-gradient(ellipse 65% 50% at 10% 85%, rgba(29, 111, 232, 0.26), transparent 65%),
+        var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      padding: 18px 16px 40px;
+      overflow-x: hidden;
+    }
+
+    /* سەرێ شاشێ */
+    .topbar {
+      position: sticky;
+      top: 10px;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-radius: 22px;
+      background: rgba(8, 20, 34, 0.65);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--line);
+      margin-bottom: 20px;
+    }
+
+    .menu-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: border-color 0.25s ease, background 0.25s ease;
+    }
+
+    .menu-btn:active {
+      transform: scale(0.95);
+      border-color: var(--line-glow);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand svg {
+      width: 34px;
+      height: 34px;
+      filter: drop-shadow(0 0 10px rgba(0, 212, 198, 0.35));
+    }
+
+    .brand span {
+      font-weight: 800;
+      font-size: 1.2rem;
+      letter-spacing: 0.4px;
+      direction: ltr;
+    }
+
+    .brand span em {
+      font-style: normal;
+      color: var(--teal);
+    }
+
+    .pill {
+      font-size: 0.72rem;
+      color: var(--teal);
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(0, 212, 198, 0.1);
+      border: 1px solid rgba(0, 212, 198, 0.25);
+    }
+
+    /* مینویا سێ خەتا */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 8, 15, 0.65);
+      backdrop-filter: blur(6px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 30;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 12px;
+      right: -300px;
+      width: 276px;
+      height: calc(100% - 24px);
+      border-radius: 26px;
+      background: rgba(10, 25, 43, 0.94);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--line);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: right 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 40;
+    }
+
+    .drawer.open { right: 12px; }
+    .drawer-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .drawer-link {
+      text-decoration: none;
+      color: var(--text);
+      padding: 13px 14px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid transparent;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.95rem;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .drawer-link:hover {
+      background: rgba(0, 212, 198, 0.12);
+      border-color: var(--line-glow);
+    }
+
+    .drawer-link small {
+      color: var(--teal);
+      font-size: 0.8rem;
+    }
+
+    /* Bento Grid یێ مۆدێرن */
+    .bento {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .tile {
+      position: relative;
+      text-decoration: none;
+      color: var(--text);
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      padding: 20px 18px;
+      min-height: 138px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.28s ease,
+                  background 0.28s ease;
+    }
+
+    .tile::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(0, 212, 198, 0.14), transparent 55%);
+      opacity: 0;
+      transition: opacity 0.28s ease;
+      pointer-events: none;
+    }
+
+    .tile:hover, .tile:active {
+      transform: translateY(-2px) scale(0.99);
+      border-color: var(--line-glow);
+      background: var(--glass-hover);
+    }
+
+    .tile:hover::before { opacity: 1; }
+
+    .tile.wide {
+      grid-column: span 2;
+      min-height: 152px;
+      background: linear-gradient(125deg, rgba(29, 111, 232, 0.24), rgba(0, 212, 198, 0.12));
+    }
+
+    .tile-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .num {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--teal);
+      opacity: 0.85;
+      letter-spacing: 1px;
+    }
+
+    .glyph {
+      width: 38px;
+      height: 38px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 1.15rem;
+    }
+
+    .tile h2 {
+      font-size: 1.14rem;
+      font-weight: 700;
+      margin-top: 14px;
+    }
+
+    .tile p {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.45;
+    }
+
+    .arrow {
+      position: absolute;
+      left: 18px;
+      bottom: 18px;
+      font-size: 0.9rem;
+      color: var(--teal);
+      opacity: 0.7;
+    }
+
+    /* ==================== TIMER OVERLAY ==================== */
+    .timer-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(20, 241, 217, 0.14), transparent 45%),
+        linear-gradient(180deg, #07131d 0%, #050b12 100%);
+      padding: 16px;
+      display: none;
+      justify-content: center;
+      align-items: flex-start;
+      overflow-y: auto;
+    }
+
+    .timer-overlay.open {
+      display: flex;
+    }
+
+    .t-app {
+      width: 100%;
+      max-width: 430px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .t-topbar {
+      background: rgba(9, 20, 30, 0.9);
+      border: 1px solid rgba(45, 212, 191, 0.14);
+      border-radius: 22px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .t-back-btn {
+      background: rgba(16, 33, 47, 0.95);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 14px;
+      padding: 9px 16px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .t-card {
+      background: linear-gradient(180deg, rgba(12, 27, 39, 0.94), rgba(6, 14, 22, 0.97));
+      border: 1px solid rgba(45, 212, 191, 0.14);
+      border-radius: 30px;
+      padding: 24px 18px 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+    }
+
+    .ring-wrap {
+      position: relative;
+      width: 250px;
+      height: 250px;
+      display: grid;
+      place-items: center;
+    }
+
+    .ring-wrap svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+      overflow: visible;
+    }
+
+    .ring-track {
+      fill: none;
+      stroke: rgba(20, 241, 217, 0.13);
+      stroke-width: 13;
+    }
+
+    .ring-progress {
+      fill: none;
+      stroke: url(#ringGrad);
+      stroke-width: 13;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.2s linear;
+      filter: drop-shadow(0 0 14px rgba(20, 241, 217, 0.55));
+    }
+
+    .ring-dot {
+      fill: #8efcf0;
+      filter: drop-shadow(0 0 10px #14f1d9);
+    }
+
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .time-display {
+      font-size: 2.4rem;
+      font-weight: 850;
+      letter-spacing: 1px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan);
+    }
+
+    .inputs-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .input-box {
+      background: rgba(12, 26, 38, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 20px;
+      padding: 12px 8px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .input-box.active-field {
+      border-color: rgba(20, 241, 217, 0.55);
+      box-shadow: 0 0 18px rgba(20, 241, 217, 0.18);
+    }
+
+    .input-box label {
+      color: var(--cyan);
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .input-box input {
+      width: 92%;
+      background: rgba(5, 13, 21, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 14px;
+      color: var(--text);
+      font-size: 1.4rem;
+      font-weight: 800;
+      text-align: center;
+      padding: 8px 4px;
+      outline: none;
+    }
+
+    .presets {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      align-items: center;
+    }
+
+    .presets-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 9px;
+    }
+
+    .preset-btn {
+      background: rgba(14, 29, 42, 0.92);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 16px;
+      padding: 10px 15px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .preset-btn.active {
+      background: rgba(10, 48, 52, 0.95);
+      border-color: var(--cyan);
+      color: var(--cyan);
+      box-shadow: 0 0 16px rgba(20, 241, 217, 0.25);
+    }
+
+    .actions {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1.15fr 1.25fr;
+      gap: 10px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 18px;
+      padding: 15px 10px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-reset {
+      background: rgba(16, 33, 47, 0.95);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .btn-pause {
+      background: rgba(34, 20, 29, 0.95);
+      color: #ffd6de;
+      border: 1px solid rgba(255, 77, 109, 0.45);
+    }
+
+    .btn-start {
+      background: linear-gradient(135deg, #22f5df, #0fd4be);
+      color: #041518;
+      box-shadow: 0 0 24px rgba(20, 241, 217, 0.38);
+    }
+
+    .btn-stop-alarm {
+      width: 100%;
+      background: linear-gradient(135deg, #ff4d6d, #d90429);
+      color: #fff;
+      display: none;
+      animation: alarmPulse 0.65s infinite alternate;
+    }
+
+    .alarm-active .ring-progress {
+      stroke: var(--danger);
+      filter: drop-shadow(0 0 18px rgba(255, 77, 109, 0.85));
+    }
+
+    .alarm-active .status-dot {
+      background: var(--danger);
+      box-shadow: 0 0 12px var(--danger);
+    }
+
+    @keyframes alarmPulse {
+      from { opacity: 1; }
+      to { opacity: 0.72; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <button class="menu-btn" id="openMenu" aria-label="مینو">
+      <svg width="18" height="14" viewBox="0 0 18 14" fill="none">
+        <path d="M1 1.5H17M1 7H12M1 12.5H17" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+    </button>
+
+    <div class="brand">
+      <svg viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M80 46C67 39 54 40 44 45V71C54 66 67 66 80 74C93 66 106 66 116 71V45C106 40 93 39 80 46Z" fill="#3b82f6"/>
+        <path d="M35 84L80 103V144L35 123V84Z" fill="#1d6fe8"/>
+        <path d="M125 84L80 103V144L125 123V84Z" fill="#00d4c6"/>
+        <path d="M80 94L103 105L80 116L57 105L80 94Z" fill="#ffffff"/>
+      </svg>
+      <span>Dars<em>Box</em></span>
+    </div>
+
+    <span class="pill">UI v2</span>
+  </header>
+
+  <div class="drawer-backdrop" id="backdrop"></div>
+  <aside class="drawer" id="drawer" aria-label="مینویا سەرەکی">
+    <div class="drawer-head">
+      <strong>مینو</strong>
+      <button class="close-btn" id="closeMenu" aria-label="داخستن">✕</button>
+    </div>
+
+    <a class="drawer-link" href="help.html">
+      <span>یارمەتی (Help)</span>
+      <small>↙</small>
+    </a>
+    <a class="drawer-link" href="about.html">
+      <span>دەربارەی مە</span>
+      <small>↙</small>
+    </a>
+    <a class="drawer-link" href="developer.html">
+      <span>گەشەپێدەرێ بەرنامەی</span>
+      <small>↙</small>
+    </a>
+    <a class="drawer-link" href="app-info.html">
+      <span>پێزانین ل سەر بەرنامەی</span>
+      <small>↙</small>
+    </a>
+  </aside>
+
+  <main class="bento">
+    <a class="tile wide" href="#timer" id="openTimer">
+      <div class="tile-top">
+        <div class="glyph">⏱️</div>
+        <span class="num">01</span>
+      </div>
+      <div>
+        <h2>تایمەر · Focus Timer</h2>
+        <p>دەستپێکرنا خولێن تەرکیزێ و رێکخستنا پشووێن کورت ب شێوەیەکێ خێرا.</p>
+      </div>
+      <span class="arrow">↙</span>
+    </a>
+
+    <a class="tile wide" href="calculator.html">
+      <div class="tile-top">
+        <div class="glyph">🧮</div>
+        <span class="num">02</span>
+      </div>
+      <div>
+        <h2>حاسیبە · Calculator</h2>
+        <p>ژمارتنا ب لەز و بێی ئینتەرنێت بۆ بابەتێن ماتماتیک و فیزیا.</p>
+      </div>
+      <span class="arrow">↙</span>
+    </a>
+
+    <a class="tile" href="quiz.html">
+      <div class="tile-top">
+        <div class="glyph">◈</div>
+        <span class="num">03</span>
+      </div>
+      <div>
+        <h2>تاقیکرن</h2>
+        <p>پشکنینا خۆیی.</p>
+      </div>
+    </a>
+
+    <a class="tile" href="notes.html">
+      <div class="tile-top">
+        <div class="glyph">✎</div>
+        <span class="num">04</span>
+      </div>
+      <div>
+        <h2>تێبینی</h2>
+        <p>نڤیسین و کورتکرن.</p>
+      </div>
+    </a>
+
+    <a class="tile" href="goals.html">
+      <div class="tile-top">
+        <div class="glyph">✓</div>
+        <span class="num">05</span>
+      </div>
+      <div>
+        <h2>ئارمانجێن ڕۆژانە · Goals</h2>
+        <p id="goalsSummary">دیارکرنا کار و وانەیێن ئەڤرۆ.</p>
+      </div>
+    </a>
+
+    <a class="tile" href="schedule.html">
+      <div class="tile-top">
+        <div class="glyph">◷</div>
+        <span class="num">06</span>
+      </div>
+      <div>
+        <h2>خشتەیێ خواندنێ · Schedule</h2>
+        <p>رێکخستنا دەمێن رۆژانە و تاقیکرنان.</p>
+      </div>
+      <span class="arrow">↙</span>
+    </a>
+  </main>
+
+  <!-- تایمەر د ناڤ هەمان پەڕەدا -->
+  <div class="timer-overlay" id="timerOverlay" aria-hidden="true">
+    <div class="t-app" id="tApp">
+      <div class="t-topbar">
+        <div class="brand">
+          <svg viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M80 46C67 39 54 40 44 45V71C54 66 67 66 80 74C93 66 106 66 116 71V45C106 40 93 39 80 46Z" fill="#3b82f6"/>
+            <path d="M35 84L80 103V144L35 123V84Z" fill="#1d6fe8"/>
+            <path d="M125 84L80 103V144L125 123V84Z" fill="#00d4c6"/>
+            <path d="M80 94L103 105L80 116L57 105L80 94Z" fill="#ffffff"/>
+          </svg>
+          <span>Dars<em>Box</em></span>
+        </div>
+        <button class="t-back-btn" id="closeTimer">← زڤرین</button>
+      </div>
+
+      <div class="t-card">
+        <div class="ring-wrap">
+          <svg viewBox="0 0 260 260">
+            <defs>
+              <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#38f8e4" />
+                <stop offset="60%" stop-color="#14d8c4" />
+                <stop offset="100%" stop-color="#0ea5e9" />
+              </linearGradient>
+            </defs>
+            <circle class="ring-track" cx="130" cy="130" r="110" />
+            <circle class="ring-progress" id="ringProgress" cx="130" cy="130" r="110" />
+            <circle class="ring-dot" id="ringDot" cx="240" cy="130" r="6.5" />
+          </svg>
+          <div class="ring-center">
+            <div class="time-display" id="timeDisplay">00:30:00</div>
+            <div class="status-pill">
+              <span class="status-dot"></span>
+              <span id="statusText">ئامادە بۆ دەستپێکرن</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="inputs-grid">
+          <div class="input-box" id="boxHours">
+            <label for="hoursInput">دەمژمێر</label>
+            <input type="number" id="hoursInput" min="0" max="99" value="0" />
+          </div>
+          <div class="input-box active-field" id="boxMinutes">
+            <label for="minutesInput">خولەک</label>
+            <input type="number" id="minutesInput" min="0" max="59" value="30" />
+          </div>
+          <div class="input-box" id="boxSeconds">
+            <label for="secondsInput">چرکان</label>
+            <input type="number" id="secondsInput" min="0" max="59" value="0" />
+          </div>
+        </div>
+
+        <div class="presets">
+          <div class="presets-row">
+            <button class="preset-btn" data-sec="30">30 چرکه</button>
+            <button class="preset-btn" data-sec="300">5 خولەک</button>
+            <button class="preset-btn active" data-sec="1800">30 خولەک</button>
+          </div>
+          <div class="presets-row">
+            <button class="preset-btn" data-sec="3600">1 دەمژمێر</button>
+            <button class="preset-btn" data-sec="7200">2 دەمژمێر</button>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-reset" id="resetBtn">دووباره</button>
+          <button class="btn btn-pause" id="pauseBtn">راوەستینه</button>
+          <button class="btn btn-start" id="startBtn">دەستپێبکه</button>
+        </div>
+
+        <button class="btn btn-stop-alarm" id="stopAlarmBtn">
+          راوەستاندنا دەنگی (10 چرکە)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const drawer = document.getElementById("drawer");
+    const backdrop = document.getElementById("backdrop");
+
+    document.getElementById("openMenu").onclick = () => {
+      drawer.classList.add("open");
+      backdrop.classList.add("open");
+    };
+
+    const close = () => {
+      drawer.classList.remove("open");
+      backdrop.classList.remove("open");
+    };
+
+    document.getElementById("closeMenu").onclick = close;
+    backdrop.onclick = close;
+
+    // نیشاندانا کورتەیا ئارمانجێن ئەڤرۆ ژ localStorage
+    (function () {
+      const el = document.getElementById("goalsSummary");
+      if (!el) return;
+      const d = new Date();
+      const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      try {
+        const data = JSON.parse(localStorage.getItem("darsbox_daily_goals_v1"));
+        if (data && data.date === today && Array.isArray(data.items) && data.items.length) {
+          const done = data.items.filter((x) => x.done).length;
+          el.textContent = `${done} ژ ${data.items.length} تەمام بووینە.`;
+        }
+      } catch {}
+    })();
+
+    // ==================== تایمەر ====================
+    const timerOverlay = document.getElementById("timerOverlay");
+    const openTimer = document.getElementById("openTimer");
+    const closeTimer = document.getElementById("closeTimer");
+
+    openTimer.addEventListener("click", (e) => {
+      e.preventDefault();
+      timerOverlay.classList.add("open");
+      timerOverlay.setAttribute("aria-hidden", "false");
+    });
+
+    closeTimer.addEventListener("click", () => {
+      stopAlarm();
+      timerOverlay.classList.remove("open");
+      timerOverlay.setAttribute("aria-hidden", "true");
+    });
+
+    const CX = 130, CY = 130, R = 110;
+    const CIRC = 2 * Math.PI * R;
+
+    const tAppEl = document.getElementById("tApp");
+    const ringEl = document.getElementById("ringProgress");
+    const dotEl = document.getElementById("ringDot");
+    const timeEl = document.getElementById("timeDisplay");
+    const statusEl = document.getElementById("statusText");
+
+    const hoursInput = document.getElementById("hoursInput");
+    const minutesInput = document.getElementById("minutesInput");
+    const secondsInput = document.getElementById("secondsInput");
+
+    const boxes = {
+      h: document.getElementById("boxHours"),
+      m: document.getElementById("boxMinutes"),
+      s: document.getElementById("boxSeconds"),
+    };
+
+    const startBtn = document.getElementById("startBtn");
+    const pauseBtn = document.getElementById("pauseBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const stopAlarmBtn = document.getElementById("stopAlarmBtn");
+    const presetBtns = document.querySelectorAll(".preset-btn");
+
+    ringEl.style.strokeDasharray = CIRC;
+    ringEl.style.strokeDashoffset = 0;
+
+    let totalSec = 1800;
+    let remSec = 1800;
+    let timerId = null;
+    let running = false;
+
+    let audioCtx = null;
+    let alarmTimeout = null;
+    let alarmInterval = null;
+    let oscNode = null;
+    let gainNode = null;
+
+    function fmt(sec) {
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      return [h, m, s].map((n) => String(n).padStart(2, "0")).join(":");
+    }
+
+    function setActiveBox(key) {
+      Object.values(boxes).forEach((b) => b.classList.remove("active-field"));
+      if (boxes[key]) boxes[key].classList.add("active-field");
+    }
+
+    function updateUI() {
+      timeEl.textContent = fmt(remSec);
+      const ratio = totalSec > 0 ? remSec / totalSec : 0;
+      ringEl.style.strokeDashoffset = CIRC * (1 - ratio);
+
+      const angle = ratio * 2 * Math.PI;
+      dotEl.setAttribute("cx", (CX + R * Math.cos(angle)).toFixed(2));
+      dotEl.setAttribute("cy", (CY + R * Math.sin(angle)).toFixed(2));
+      dotEl.style.opacity = ratio > 0.01 ? "1" : "0";
+    }
+
+    function readInputs() {
+      const h = Math.max(0, Math.min(99, parseInt(hoursInput.value || "0", 10)));
+      const m = Math.max(0, Math.min(59, parseInt(minutesInput.value || "0", 10)));
+      const s = Math.max(0, Math.min(59, parseInt(secondsInput.value || "0", 10)));
+      hoursInput.value = h; minutesInput.value = m; secondsInput.value = s;
+      return h * 3600 + m * 60 + s;
+    }
+
+    function writeInputs(sec) {
+      hoursInput.value = Math.floor(sec / 3600);
+      minutesInput.value = Math.floor((sec % 3600) / 60);
+      secondsInput.value = sec % 60;
+    }
+
+    function stopAlarm() {
+      clearTimeout(alarmTimeout);
+      clearInterval(alarmInterval);
+      alarmTimeout = null; alarmInterval = null;
+      if (oscNode) { try { oscNode.stop(); oscNode.disconnect(); } catch {} oscNode = null; }
+      if (gainNode) { try { gainNode.disconnect(); } catch {} gainNode = null; }
+      if (navigator.vibrate) navigator.vibrate(0);
+      tAppEl.classList.remove("alarm-active");
+      stopAlarmBtn.style.display = "none";
+    }
+
+    function triggerStrong10sAlarm() {
+      stopAlarm();
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) {
+        if (!audioCtx) audioCtx = new AudioCtx();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sawtooth";
+        gain.gain.value = 0.85;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        oscNode = osc; gainNode = gain;
+
+        let high = true;
+        osc.frequency.setValueAtTime(1220, audioCtx.currentTime);
+        alarmInterval = setInterval(() => {
+          if (!audioCtx || !oscNode) return;
+          oscNode.frequency.setTargetAtTime(high ? 760 : 1320, audioCtx.currentTime, 0.03);
+          high = !high;
+        }, 260);
+      }
+
+      if (navigator.vibrate) {
+        navigator.vibrate([700, 300, 700, 300, 700, 300, 700, 300, 700, 300, 700, 300, 700]);
+      }
+
+      tAppEl.classList.add("alarm-active");
+      stopAlarmBtn.style.display = "block";
+      statusEl.textContent = "دەم خلاس بوو! (10 چرکە)";
+
+      alarmTimeout = setTimeout(() => {
+        stopAlarm();
+        statusEl.textContent = "تەمام بوو";
+      }, 10000);
+    }
+
+    startBtn.addEventListener("click", () => {
+      stopAlarm();
+      if (running) return;
+      if (remSec <= 0) {
+        totalSec = readInputs();
+        remSec = totalSec;
+      }
+      if (remSec <= 0) return;
+      running = true;
+      statusEl.textContent = "کار دکەت...";
+      timerId = setInterval(() => {
+        remSec -= 1;
+        updateUI();
+        if (remSec <= 0) {
+          clearInterval(timerId);
+          timerId = null; running = false; remSec = 0;
+          updateUI();
+          triggerStrong10sAlarm();
+        }
+      }, 1000);
+    });
+
+    pauseBtn.addEventListener("click", () => {
+      if (timerId) { clearInterval(timerId); timerId = null; }
+      running = false;
+      statusEl.textContent = "راوەستیا";
+    });
+
+    resetBtn.addEventListener("click", () => {
+      if (timerId) { clearInterval(timerId); timerId = null; }
+      running = false;
+      stopAlarm();
+      remSec = totalSec;
+      writeInputs(totalSec);
+      statusEl.textContent = "ئامادە بۆ دەستپێکرن";
+      updateUI();
+    });
+
+    stopAlarmBtn.addEventListener("click", () => {
+      stopAlarm();
+      statusEl.textContent = "دەنگ هاتە راوەستاند";
+    });
+
+    hoursInput.addEventListener("focus", () => setActiveBox("h"));
+    minutesInput.addEventListener("focus", () => setActiveBox("m"));
+    secondsInput.addEventListener("focus", () => setActiveBox("s"));
+
+    const onInputChange = (key) => {
+      setActiveBox(key);
+      if (timerId) { clearInterval(timerId); timerId = null; }
+      running = false; stopAlarm();
+      totalSec = readInputs(); remSec = totalSec;
+      presetBtns.forEach((b) => b.classList.remove("active"));
+      statusEl.textContent = "ئامادە بۆ دەستپێکرن";
+      updateUI();
+    };
+
+    hoursInput.addEventListener("change", () => onInputChange("h"));
+    minutesInput.addEventListener("change", () => onInputChange("m"));
+    secondsInput.addEventListener("change", () => onInputChange("s"));
+
+    presetBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (timerId) { clearInterval(timerId); timerId = null; }
+        running = false; stopAlarm();
+        presetBtns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        totalSec = Number(btn.dataset.sec);
+        remSec = totalSec;
+        writeInputs(totalSec);
+        if (totalSec >= 3600) setActiveBox("h");
+        else if (totalSec >= 60) setActiveBox("m");
+        else setActiveBox("s");
+        statusEl.textContent = "ئامادە بۆ دەستپێکرن";
+        updateUI();
+      });
+    });
+
+    updateUI();
+  </script>
+</body>
+</html>
+
