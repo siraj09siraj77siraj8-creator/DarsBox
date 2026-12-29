@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DarsBox — حاسیبە</title>
+  <style>
+    :root {
+      --bg: #050d18;
+      --glass: rgba(15, 35, 58, 0.58);
+      --line: rgba(255, 255, 255, 0.11);
+      --line-glow: rgba(0, 212, 198, 0.48);
+      --blue: #1d6fe8;
+      --teal: #00d4c6;
+      --text: #f4f8fc;
+      --muted: #8ea5bc;
+      --tap-scale: 0.955;
+      --tap-color: rgba(0, 212, 198, 0.22);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse 75% 45% at 85% 0%, rgba(0, 212, 198, 0.22), transparent 60%),
+        radial-gradient(ellipse 65% 50% at 10% 85%, rgba(29, 111, 232, 0.26), transparent 65%),
+        var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      padding: 16px 14px 42px;
+      overflow-x: hidden;
+    }
+
+    .db-pressable {
+      position: relative;
+      overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      transform: translate3d(0, 0, 0) scale(1);
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .db-pressable.is-pressing {
+      transform: translate3d(0, 1px, 0) scale(var(--tap-scale));
+      border-color: var(--line-glow);
+    }
+
+    .db-ripple {
+      position: absolute;
+      border-radius: 999px;
+      background: radial-gradient(circle, var(--tap-color) 0%, transparent 72%);
+      transform: translate(-50%, -50%) scale(0);
+      pointer-events: none;
+      animation: dbRippleAnim 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes dbRippleAnim {
+      0% { opacity: 0.9; transform: translate(-50%, -50%) scale(0.15); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(2.8); }
+    }
+
+    .wrap {
+      max-width: 520px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-radius: 22px;
+      background: rgba(8, 20, 34, 0.72);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--line);
+    }
+
+    .back-btn {
+      text-decoration: none;
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--line);
+      font-size: 0.88rem;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .tab-btn {
+      padding: 10px 8px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: var(--glass);
+      color: var(--muted);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      color: var(--text);
+      border-color: var(--line-glow);
+      background: rgba(0, 212, 198, 0.16);
+    }
+
+    .panel { display: none; flex-direction: column; gap: 12px; }
+    .panel.active { display: flex; }
+
+    .card {
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .screen {
+      background: rgba(4, 12, 22, 0.78);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 14px 16px;
+      direction: ltr;
+      text-align: left;
+    }
+
+    .screen-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .badges { display: flex; gap: 6px; align-items: center; }
+
+    .chip {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--teal);
+      cursor: pointer;
+    }
+
+    .expr {
+      font-size: 0.9rem;
+      color: var(--muted);
+      min-height: 20px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .val {
+      font-size: 2.15rem;
+      font-weight: 800;
+      margin-top: 2px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .mem-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+    }
+
+    .mem-btn {
+      padding: 8px 4px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .sci-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .btn {
+      height: 50px;
+      border-radius: 15px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 1.05rem;
+      font-weight: 700;
+      cursor: pointer;
+      direction: ltr;
+    }
+
+    .btn.sci {
+      height: 42px;
+      font-size: 0.84rem;
+      color: #b7d7f7;
+      background: rgba(29, 111, 232, 0.14);
+    }
+
+    .btn.op {
+      color: var(--teal);
+      background: rgba(0, 212, 198, 0.13);
+      border-color: rgba(0, 212, 198, 0.28);
+    }
+
+    .btn.warn {
+      color: #ff9f9f;
+      background: rgba(255, 90, 90, 0.13);
+      border-color: rgba(255, 90, 90, 0.25);
+    }
+
+    .btn.eq {
+      grid-column: span 2;
+      background: linear-gradient(135deg, var(--blue), var(--teal));
+      color: #04101a;
+      border: none;
+    }
+
+    .history-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 170px;
+      overflow-y: auto;
+    }
+
+    .hist-item {
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      direction: ltr;
+      font-size: 0.86rem;
+    }
+
+    .hist-item span { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .hist-item strong { color: var(--teal); }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row-3 { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; }
+
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(4, 12, 22, 0.72);
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .action-btn {
+      padding: 11px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--line-glow);
+      background: rgba(0, 212, 198, 0.18);
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .sub-list { display: flex; flex-direction: column; gap: 7px; }
+    .sub-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+      font-size: 0.88rem;
+    }
+
+    .del-btn {
+      border: 1px solid rgba(255, 90, 90, 0.3);
+      background: rgba(255, 90, 90, 0.14);
+      color: #ffb2b2;
+      padding: 5px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.78rem;
+    }
+
+    .result-box {
+      padding: 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(0, 212, 198, 0.28);
+      background: rgba(0, 212, 198, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .result-box strong { font-size: 1.35rem; color: var(--teal); direction: ltr; }
+    .muted { color: var(--muted); font-size: 0.84rem; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <strong>حاسیبە · Scientific</strong>
+      <a class="back-btn db-pressable" href="index.html">← زڤڕین</a>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active db-pressable" data-tab="sciTab" type="button">زانستی</button>
+      <button class="tab-btn db-pressable" data-tab="gpaTab" type="button">ڕێژە و دەرەجە</button>
+      <button class="tab-btn db-pressable" data-tab="convTab" type="button">یەکەکان</button>
+    </div>
+
+    <!-- بەشێ زانستی -->
+    <section class="panel active" id="sciTab">
+      <div class="card">
+        <div class="screen">
+          <div class="screen-top">
+            <div class="badges">
+              <button class="chip" id="angleToggle" type="button">DEG</button>
+              <span class="chip" id="memBadge" style="display:none;">M</span>
+            </div>
+            <button class="chip" id="copyResult" type="button">Copy</button>
+          </div>
+          <div class="expr" id="expr"></div>
+          <div class="val" id="val">0</div>
+        </div>
+
+        <div class="mem-row">
+          <button class="mem-btn db-pressable" data-mem="MC" type="button">MC</button>
+          <button class="mem-btn db-pressable" data-mem="MR" type="button">MR</button>
+          <button class="mem-btn db-pressable" data-mem="M+" type="button">M+</button>
+          <button class="mem-btn db-pressable" data-mem="M-" type="button">M-</button>
+          <button class="mem-btn db-pressable" data-mem="MS" type="button">MS</button>
+        </div>
+
+        <div class="sci-grid">
+          <button class="btn sci db-pressable" data-fn="sin" type="button">sin</button>
+          <button class="btn sci db-pressable" data-fn="cos" type="button">cos</button>
+          <button class="btn sci db-pressable" data-fn="tan" type="button">tan</button>
+          <button class="btn sci db-pressable" data-fn="log" type="button">log</button>
+          <button class="btn sci db-pressable" data-fn="ln" type="button">ln</button>
+
+          <button class="btn sci db-pressable" data-fn="sqrt" type="button">√x</button>
+          <button class="btn sci db-pressable" data-fn="sq" type="button">x²</button>
+          <button class="btn sci db-pressable" data-tok="**" type="button">x^y</button>
+          <button class="btn sci db-pressable" data-tok="Math.PI" type="button">π</button>
+          <button class="btn sci db-pressable" data-tok="Math.E" type="button">e</button>
+        </div>
+
+        <div class="main-grid">
+          <button class="btn warn db-pressable" data-act="clear" type="button">C</button>
+          <button class="btn warn db-pressable" data-act="back" type="button">⌫</button>
+          <button class="btn op db-pressable" data-tok="(" type="button">(</button>
+          <button class="btn op db-pressable" data-tok=")" type="button">)</button>
+
+          <button class="btn db-pressable" data-tok="7" type="button">7</button>
+          <button class="btn db-pressable" data-tok="8" type="button">8</button>
+          <button class="btn db-pressable" data-tok="9" type="button">9</button>
+          <button class="btn op db-pressable" data-tok="/" type="button">÷</button>
+
+          <button class="btn db-pressable" data-tok="4" type="button">4</button>
+          <button class="btn db-pressable" data-tok="5" type="button">5</button>
+          <button class="btn db-pressable" data-tok="6" type="button">6</button>
+          <button class="btn op db-pressable" data-tok="*" type="button">×</button>
+
+          <button class="btn db-pressable" data-tok="1" type="button">1</button>
+          <button class="btn db-pressable" data-tok="2" type="button">2</button>
+          <button class="btn db-pressable" data-tok="3" type="button">3</button>
+          <button class="btn op db-pressable" data-tok="-" type="button">−</button>
+
+          <button class="btn db-pressable" data-tok="0" type="button">0</button>
+          <button class="btn db-pressable" data-tok="." type="button">.</button>
+          <button class="btn op db-pressable" data-tok="+" type="button">+</button>
+          <button class="btn op db-pressable" data-tok="%" type="button">%</button>
+
+          <button class="btn eq db-pressable" style="grid-column: span 4;" data-act="eq" type="button">=</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="history-head">
+          <strong>تۆمارا حیسابان (History)</strong>
+          <button class="del-btn db-pressable" id="clearHist" type="button">سڕینەوە</button>
+        </div>
+        <div class="history-list" id="historyList"></div>
+      </div>
+    </section>
+
+    <!-- بەشێ ڕێژە و دەرەجە -->
+    <section class="panel" id="gpaTab">
+      <div class="card">
+        <strong>هەژمارتنا ڕێژا پشکنینێ</strong>
+        <div class="row-2">
+          <input id="scoreGot" type="number" step="any" placeholder="دەرەجا وەرگرتی" />
+          <input id="scoreMax" type="number" step="any" placeholder="کۆمێ دەرەجەی (بۆ نموونە 100)" />
+        </div>
+        <div class="result-box">
+          <span class="muted">ڕێژە</span>
+          <strong id="pctOut">0%</strong>
+        </div>
+      </div>
+
+      <div class="card">
+        <strong>تێکڕایێ وانەیان (GPA / Average)</strong>
+        <div class="row-3">
+          <input id="subName" type="text" placeholder="ناڤێ وانەیێ" />
+          <input id="subGrade" type="number" min="0" max="100" step="any" placeholder="دەرەجە" />
+          <button class="action-btn db-pressable" id="addSub" type="button">زێدە بکە</button>
+        </div>
+        <div class="sub-list" id="subList"></div>
+        <div class="result-box">
+          <span class="muted">تێکڕا</span>
+          <strong id="avgOut">0</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- بەشێ گوهۆڕینا یەکەیان -->
+    <section class="panel" id="convTab">
+      <div class="card">
+        <strong>گوهۆڕینا یەکەیان</strong>
+        <select id="convCat">
+          <option value="len">درێژی (Length)</option>
+          <option value="mass">بار (Mass)</option>
+          <option value="time">دەم (Time)</option>
+        </select>
+        <div class="row-2">
+          <input id="convVal" type="number" step="any" value="1" />
+          <select id="convFrom"></select>
+        </div>
+        <select id="convTo"></select>
+        <div class="result-box">
+          <span class="muted">ئەنجام</span>
+          <strong id="convOut">0</strong>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const SETTINGS_KEY = "darsbox_settings_v1";
+      const HIST_KEY = "darsbox_calc_history_v1";
+      const SUB_KEY = "darsbox_calc_subjects_v1";
+
+      // جێبەجێکرنا ڕێکخستنێن db-ui ئەگەر هەبن
+      try {
+        const s = JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {};
+        if (s.accentColor) document.documentElement.style.setProperty("--teal", s.accentColor);
+        if (s.tapScale) document.documentElement.style.setProperty("--tap-scale", String(s.tapScale));
+      } catch {}
+
+      document.querySelectorAll(".db-pressable").forEach((el) => {
+        const release = () => el.classList.remove("is-pressing");
+        el.addEventListener("pointerdown", (e) => {
+          el.classList.add("is-pressing");
+          const rect = el.getBoundingClientRect();
+          const size = Math.max(rect.width, rect.height);
+          const ripple = document.createElement("span");
+          ripple.className = "db-ripple";
+          ripple.style.width = ripple.style.height = `${size}px`;
+          ripple.style.left = `${e.clientX - rect.left}px`;
+          ripple.style.top = `${e.clientY - rect.top}px`;
+          el.appendChild(ripple);
+          ripple.addEventListener("animationend", () => ripple.remove(), { once: true });
+        });
+        el.addEventListener("pointerup", release);
+        el.addEventListener("pointercancel", release);
+        el.addEventListener("pointerleave", release);
+      });
+
+      // Tabs
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.onclick = () => {
+          document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+          document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+          btn.classList.add("active");
+          document.getElementById(btn.dataset.tab).classList.add("active");
+        };
+      });
+
+      // Scientific Calculator
+      let expr = "";
+      let isDeg = true;
+      let memory = 0;
+      let hasMem = false;
+
+      const exprEl = document.getElementById("expr");
+      const valEl = document.getElementById("val");
+      const angleBtn = document.getElementById("angleToggle");
+      const memBadge = document.getElementById("memBadge");
+      const histList = document.getElementById("historyList");
+
+      function formatDisplay(s) {
+        return s.replace(/Math\.PI/g, "π").replace(/Math\.E/g, "e").replace(/\*\*/g, "^").replace(/\*/g, "×").replace(/\//g, "÷");
+      }
+
+      function safeEval(raw) {
+        if (!raw.trim()) return 0;
+        const normalized = raw.replace(/%/g, "*0.01");
+        if (!/^[0-9+\-*/().\sMathPIE]+$/.test(normalized)) return "Error";
+        try {
+          const fn = new Function(`"use strict"; return (${normalized});`);
+          const res = fn();
+          if (typeof res !== "number" || !Number.isFinite(res)) return "Error";
+          return Math.round(res * 1e10) / 1e10;
+        } catch {
+          return "Error";
+        }
+      }
+
+      function renderCalc() {
+        exprEl.textContent = formatDisplay(expr);
+        if (!expr) { valEl.textContent = "0"; return; }
+        const out = safeEval(expr);
+        valEl.textContent = out === "Error" ? "Error" : String(out);
+      }
+
+      function loadHistory() {
+        try { return JSON.parse(localStorage.getItem(HIST_KEY)) || []; }
+        catch { return []; }
+      }
+
+      function saveHistory(list) {
+        localStorage.setItem(HIST_KEY, JSON.stringify(list.slice(0, 25)));
+      }
+
+      function renderHistory() {
+        const list = loadHistory();
+        histList.innerHTML = list.length ? "" : '<div class="muted">هیچ تۆمارەک نینە.</div>';
+        list.forEach((item) => {
+          const row = document.createElement("div");
+          row.className = "hist-item";
+          row.innerHTML = `<span>${item.expr}</span><strong>= ${item.res}</strong>`;
+          row.onclick = () => { expr = String(item.res); renderCalc(); };
+          histList.appendChild(row);
+        });
+      }
+
+      document.querySelectorAll("[data-tok]").forEach((b) => {
+        b.onclick = () => { expr += b.dataset.tok; renderCalc(); };
+      });
+
+      document.querySelectorAll("[data-fn]").forEach((b) => {
+        b.onclick = () => {
+          const cur = safeEval(expr);
+          const x = cur === "Error" ? 0 : Number(cur);
+          const rad = isDeg ? (x * Math.PI) / 180 : x;
+          let r = 0;
+          switch (b.dataset.fn) {
+            case "sin": r = Math.sin(rad); break;
+            case "cos": r = Math.cos(rad); break;
+            case "tan": r = Math.tan(rad); break;
+            case "log": r = x > 0 ? Math.log10(x) : NaN; break;
+            case "ln": r = x > 0 ? Math.log(x) : NaN; break;
+            case "sqrt": r = x >= 0 ? Math.sqrt(x) : NaN; break;
+            case "sq": r = x * x; break;
+          }
+          const out = Number.isFinite(r) ? Math.round(r * 1e10) / 1e10 : "Error";
+          valEl.textContent = String(out);
+          expr = out === "Error" ? "" : String(out);
+          exprEl.textContent = `${b.dataset.fn}(${x})`;
+        };
+      });
+
+      document.querySelectorAll("[data-act]").forEach((b) => {
+        b.onclick = () => {
+          const act = b.dataset.act;
+          if (act === "clear") { expr = ""; renderCalc(); return; }
+          if (act === "back") { expr = expr.slice(0, -1); renderCalc(); return; }
+          if (act === "eq") {
+            const out = safeEval(expr);
+            if (out !== "Error" && expr) {
+              const list = loadHistory();
+              list.unshift({ expr: formatDisplay(expr), res: out });
+              saveHistory(list);
+              renderHistory();
+            }
+            exprEl.textContent = expr ? formatDisplay(expr) + " =" : "";
+            valEl.textContent = String(out);
+            expr = out === "Error" ? "" : String(out);
+          }
+        };
+      });
+
+      angleBtn.onclick = () => {
+        isDeg = !isDeg;
+        angleBtn.textContent = isDeg ? "DEG" : "RAD";
+      };
+
+      document.getElementById("copyResult").onclick = () => {
+        if (navigator.clipboard) navigator.clipboard.writeText(valEl.textContent).catch(() => {});
+      };
+
+      document.querySelectorAll("[data-mem]").forEach((b) => {
+        b.onclick = () => {
+          const cur = Number(safeEval(expr)) || 0;
+          const m = b.dataset.mem;
+          if (m === "MC") { memory = 0; hasMem = false; }
+          if (m === "MR") { expr = String(memory); renderCalc(); }
+          if (m === "MS") { memory = cur; hasMem = true; }
+          if (m === "M+") { memory += cur; hasMem = true; }
+          if (m === "M-") { memory -= cur; hasMem = true; }
+          memBadge.style.display = hasMem ? "inline-block" : "none";
+        };
+      });
+
+      document.getElementById("clearHist").onclick = () => {
+        localStorage.removeItem(HIST_KEY);
+        renderHistory();
+      };
+
+      renderHistory();
+
+      // GPA & Percentage
+      const gotEl = document.getElementById("scoreGot");
+      const maxEl = document.getElementById("scoreMax");
+      const pctOut = document.getElementById("pctOut");
+      function calcPct() {
+        const g = parseFloat(gotEl.value);
+        const m = parseFloat(maxEl.value);
+        pctOut.textContent = (!isNaN(g) && m > 0) ? `${((g / m) * 100).toFixed(2)}%` : "0%";
+      }
+      gotEl.oninput = maxEl.oninput = calcPct;
+
+      const subList = document.getElementById("subList");
+      const avgOut = document.getElementById("avgOut");
+      function loadSubs() {
+        try { return JSON.parse(localStorage.getItem(SUB_KEY)) || []; }
+        catch { return []; }
+      }
+      function renderSubs() {
+        const subs = loadSubs();
+        subList.innerHTML = "";
+        let sum = 0;
+        subs.forEach((s, i) => {
+          sum += s.grade;
+          const row = document.createElement("div");
+          row.className = "sub-row";
+          row.innerHTML = `<span>${s.name} — <strong>${s.grade}</strong></span><button class="del-btn" type="button">✕</button>`;
+          row.querySelector("button").onclick = () => {
+            subs.splice(i, 1);
+            localStorage.setItem(SUB_KEY, JSON.stringify(subs));
+            renderSubs();
+          };
+          subList.appendChild(row);
+        });
+        avgOut.textContent = subs.length ? (sum / subs.length).toFixed(2) : "0";
+      }
+      document.getElementById("addSub").onclick = () => {
+        const name = document.getElementById("subName").value.trim() || "وانە";
+        const grade = parseFloat(document.getElementById("subGrade").value);
+        if (isNaN(grade)) return;
+        const subs = loadSubs();
+        subs.push({ name, grade });
+        localStorage.setItem(SUB_KEY, JSON.stringify(subs));
+        document.getElementById("subName").value = "";
+        document.getElementById("subGrade").value = "";
+        renderSubs();
+      };
+      renderSubs();
+
+      // Unit Converter
+      const units = {
+        len: { m: 1, cm: 0.01, mm: 0.001, km: 1000 },
+        mass: { kg: 1, g: 0.001, mg: 0.000001, ton: 1000 },
+        time: { sec: 1, min: 60, hr: 3600, day: 86400 }
+      };
+      const catEl = document.getElementById("convCat");
+      const fromEl = document.getElementById("convFrom");
+      const toEl = document.getElementById("convTo");
+      const valIn = document.getElementById("convVal");
+      const convOut = document.getElementById("convOut");
+
+      function fillUnits() {
+        const keys = Object.keys(units[catEl.value]);
+        fromEl.innerHTML = toEl.innerHTML = keys.map((k) => `<option value="${k}">${k}</option>`).join("");
+        toEl.selectedIndex = Math.min(1, keys.length - 1);
+        calcConv();
+      }
+      function calcConv() {
+        const map = units[catEl.value];
+        const v = parseFloat(valIn.value) || 0;
+        const res = (v * map[fromEl.value]) / map[toEl.value];
+        convOut.textContent = String(Math.round(res * 1e6) / 1e6);
+      }
+      catEl.onchange = fillUnits;
+      fromEl.onchange = toEl.onchange = valIn.oninput = calcConv;
+      fillUnits();
+    })();
+  </script>
+</body>
+</html>
+
