@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DarsBox — پێزانین ل سەر بەرنامەی</title>
+  <style>
+    :root {
+      --bg: #050d18;
+      --glass: rgba(15, 35, 58, 0.56);
+      --line: rgba(255, 255, 255, 0.12);
+      --line-glow: rgba(0, 212, 198, 0.35);
+      --blue: #1d6fe8;
+      --teal: #00d4c6;
+      --text: #f4f8fc;
+      --muted: #b7cade;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse 75% 45% at 85% 0%, rgba(0, 212, 198, 0.2), transparent 60%),
+        radial-gradient(ellipse 65% 50% at 10% 85%, rgba(29, 111, 232, 0.24), transparent 65%),
+        var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      padding: 18px 16px 44px;
+      line-height: 1.8;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 10px;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      max-width: 720px;
+      margin: 0 auto 22px;
+      padding: 10px 14px;
+      border-radius: 22px;
+      background: rgba(8, 20, 34, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--line);
+    }
+
+    .back {
+      text-decoration: none;
+      color: var(--text);
+      font-size: 0.92rem;
+      padding: 8px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--line);
+      transition: border-color 0.25s ease, background 0.25s ease;
+    }
+
+    .back:hover {
+      border-color: var(--line-glow);
+      background: rgba(0, 212, 198, 0.12);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 800;
+      direction: ltr;
+    }
+
+    .brand svg {
+      width: 30px;
+      height: 30px;
+    }
+
+    .brand span em {
+      font-style: normal;
+      color: var(--teal);
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      display: grid;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 22px 20px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, rgba(29, 111, 232, 0.25), rgba(0, 212, 198, 0.12));
+      border-color: var(--line-glow);
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.78rem;
+      color: var(--teal);
+      background: rgba(0, 212, 198, 0.12);
+      border: 1px solid rgba(0, 212, 198, 0.25);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      font-size: 1.15rem;
+      color: var(--teal);
+      margin-bottom: 10px;
+    }
+
+    p {
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    .spec-list {
+      list-style: none;
+      display: grid;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .spec-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(8, 20, 34, 0.55);
+      border: 1px solid var(--line);
+      font-size: 0.95rem;
+    }
+
+    .spec-list span {
+      color: var(--teal);
+      font-weight: 600;
+    }
+
+    .spec-list strong {
+      color: var(--text);
+      text-align: left;
+      direction: ltr;
+    }
+
+    .points {
+      list-style: none;
+      display: grid;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .points li {
+      position: relative;
+      padding-right: 18px;
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    .points li::before {
+      content: "";
+      position: absolute;
+      right: 0;
+      top: 11px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--teal);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="back" href="screen2.html">← زڤرین</a>
+    <div class="brand">
+      <svg viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M80 46C67 39 54 40 44 45V71C54 66 67 66 80 74C93 66 106 66 116 71V45C106 40 93 39 80 46Z" fill="#3b82f6"/>
+        <path d="M35 84L80 103V144L35 123V84Z" fill="#1d6fe8"/>
+        <path d="M125 84L80 103V144L125 123V84Z" fill="#00d4c6"/>
+        <path d="M80 94L103 105L80 116L57 105L80 94Z" fill="#ffffff"/>
+      </svg>
+      <span>Dars<em>Box</em></span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card hero">
+      <span class="eyebrow">سیستەم و وەشان</span>
+      <h1>پێزانین ل سەر بەرنامەی</h1>
+      <p>
+        DarsBox بەرنامەیەکا پەروەردەیی یا مۆدێرن و سادە یە، ب شێوازەکێ وەبەرهێنەر بۆ مۆبایلێ هاتیە ئاڤاکرن دا قوتابی بشێن د ژینگەهەکا ئارام و رێکخستی دا بخوینن.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>زانیاریێن تەکنیکی و وەشانی</h2>
+      <ul class="spec-list">
+        <li><span>ناڤێ بەرنامەی</span><strong>DarsBox</strong></li>
+        <li><span>وەشان</span><strong>v2.0 (Bento Glass UI)</strong></li>
+        <li><span>رووکار و رەنگ</span><strong>Glassmorphism (Blue / Teal)</strong></li>
+        <li><span>ژینگەها گەشەپێدانێ</span><strong>HTML5 · CSS3 · JS (Acode)</strong></li>
+        <li><span>هەلگرتنا داتایان</span><strong>LocalStorage</strong></li>
+        <li><span>ئاراستە و زمان</span><strong>کوردی (RTL)</strong></li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>شێوازێ کارکرنێ</h2>
+      <ul class="points">
+        <li>هەر بەشەکێ سەرەکی د لاپەرێ خۆ یێ تایبەت دا کار دکەت دا گوهۆڕینا د ناڤبەرا وان دا خێرا و بێ ئالۆزی بیت.</li>
+        <li>پێدڤی ب هەژمارا چوونەژوورێ یان تۆمارکرنا پێشوەخت نینە بۆ بکارئینانا رێکخستن و داتایێن ناڤخۆیی.</li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>
+
