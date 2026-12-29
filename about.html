@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DarsBox — دەربارەی مە</title>
+  <style>
+    :root {
+      --bg: #050d18;
+      --glass: rgba(15, 35, 58, 0.56);
+      --line: rgba(255, 255, 255, 0.12);
+      --line-glow: rgba(0, 212, 198, 0.35);
+      --blue: #1d6fe8;
+      --teal: #00d4c6;
+      --text: #f4f8fc;
+      --muted: #b7cade;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse 75% 45% at 85% 0%, rgba(0, 212, 198, 0.2), transparent 60%),
+        radial-gradient(ellipse 65% 50% at 10% 85%, rgba(29, 111, 232, 0.24), transparent 65%),
+        var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      padding: 18px 16px 44px;
+      line-height: 1.8;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 10px;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      max-width: 720px;
+      margin: 0 auto 22px;
+      padding: 10px 14px;
+      border-radius: 22px;
+      background: rgba(8, 20, 34, 0.72);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--line);
+    }
+
+    .back {
+      text-decoration: none;
+      color: var(--text);
+      font-size: 0.92rem;
+      padding: 8px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--line);
+      transition: border-color 0.25s ease, background 0.25s ease, transform 0.15s ease;
+    }
+
+    .back:hover {
+      border-color: var(--line-glow);
+      background: rgba(0, 212, 198, 0.12);
+    }
+
+    .back:active {
+      transform: scale(0.97);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 800;
+      direction: ltr;
+    }
+
+    .brand svg {
+      width: 30px;
+      height: 30px;
+    }
+
+    .brand span em {
+      font-style: normal;
+      color: var(--teal);
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      display: grid;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 22px 20px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, rgba(29, 111, 232, 0.25), rgba(0, 212, 198, 0.12));
+      border-color: var(--line-glow);
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.78rem;
+      color: var(--teal);
+      background: rgba(0, 212, 198, 0.12);
+      border: 1px solid rgba(0, 212, 198, 0.25);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      font-size: 1.15rem;
+      color: var(--teal);
+      margin-bottom: 10px;
+    }
+
+    p {
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    p + p {
+      margin-top: 10px;
+    }
+
+    .points {
+      list-style: none;
+      display: grid;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .points li {
+      position: relative;
+      padding-right: 18px;
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    .points li::before {
+      content: "";
+      position: absolute;
+      right: 0;
+      top: 11px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--teal);
+    }
+
+    .meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+    }
+
+    .meta-item {
+      background: rgba(8, 20, 34, 0.55);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 14px 16px;
+    }
+
+    .meta-item small {
+      display: block;
+      color: var(--teal);
+      font-size: 0.8rem;
+      margin-bottom: 4px;
+    }
+
+    .meta-item strong {
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    .closing {
+      text-align: center;
+      color: var(--text);
+      font-weight: 600;
+      border-style: dashed;
+      border-color: rgba(0, 212, 198, 0.32);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="back" href="screen2.html">← زڤرین</a>
+    <div class="brand">
+      <svg viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M80 46C67 39 54 40 44 45V71C54 66 67 66 80 74C93 66 106 66 116 71V45C106 40 93 39 80 46Z" fill="#3b82f6"/>
+        <path d="M35 84L80 103V144L35 123V84Z" fill="#1d6fe8"/>
+        <path d="M125 84L80 103V144L125 123V84Z" fill="#00d4c6"/>
+        <path d="M80 94L103 105L80 116L57 105L80 94Z" fill="#ffffff"/>
+      </svg>
+      <span>Dars<em>Box</em></span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card hero">
+      <span class="eyebrow">پەیاما بەرنامەی</span>
+      <h1>دەربارەی DarsBox</h1>
+      <p>
+        DarsBox بەرنامەیەکا پەروەردەیی یا مۆدێرن، سادە، و بێ-ئالۆزی یە کو ب تایبەتی بۆ قوتابیان هاتیە دیزاینکرن دا ل جهێ کو دەما خۆ د ناڤبەرا دەیان بەرنامە و فایلێن جودا دا بەرزە بکەن، هەمی ئامرازێن سەرەکی یێن خواندنێ د ئێک جهـ دا کۆم بکەن. ئارمانجا سەرەکی یا بەرنامەی ئەوە کو پرووسەیا خواندنێ ل سەر مۆبایلێ رێکخستتر، هێمنتر، و بەرچاڤتر بکەت، چ بۆ خواندنا رۆژانە بیت یان بۆ خۆئامادەکرنا بەری تاقیکرنان.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>ئارمانجا مە و فەلسەفەیا دیزاینێ</h2>
+      <p>
+        د گەلەک ئەپێن پەروەردەیی دا، زۆریا مینیۆ، ریکلام، و تێبینیێن زێدە وادکەن قوتابی ب زوی وەستیێت و تەرکیزا خۆ ژ دەست بدەت. د DarsBox دا مە بزاڤ کریە ئەڤ کێشەیە چارەسەر بکەین ب ڕێکا:
+      </p>
+      <ul class="points">
+        <li>رووکارەکێ شوشەیی و هێمن (Bento Glass UI) ب رەنگێن شین و فەرۆزی یێن نەرم کو چاڤی د دەمێ خواندنێ دا کێمتر دئێشینن.</li>
+        <li>لادانا زێدەهیێ و نیشاندانا ناڤێ بەشان و ئایکونان ب شێوەیەکێ ڕوون بێ کو شاشە ب پەیڤێن درێژ و قەرەبالغ بهێتە تژی کرن.</li>
+        <li>گەهشتنا خێرا د ناڤبەرا لاپەرێن سەرەکی دا ب شێوەیەکێ سادە و بێ گیربوون.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>پاراستنا داتایان و شێوازێ کارکرنێ</h2>
+      <p>
+        DarsBox ب شێوەیەکێ سادە و ناڤخۆیی کار دکەت؛ تێبینی و خشتەیێن کو قوتابی تۆمار دکەت ل سەر هەمان ئامێری دهێنە هەلگرتن دا ب خێرایی و بێ ئالۆزیێن زێدە ل بەر دەست بن.
+      </p>
+    </section>
+
+    <section class="meta" aria-label="زانیاریێن وەشانی">
+      <div class="meta-item">
+        <small>ناڤێ بەرنامەی</small>
+        <strong>DarsBox</strong>
+      </div>
+      <div class="meta-item">
+        <small>وەشان</small>
+        <strong>v2.0</strong>
+      </div>
+      <div class="meta-item">
+        <small>هەلگرتنا داتایان</small>
+        <strong>ناڤخۆیی (Local)</strong>
+      </div>
+    </section>
+
+    <section class="card closing">
+      خواندنا رێکخستی، ئارام، و بەرچاڤ — هەمی د ئێک بووکس دا.
+    </section>
+  </main>
+</body>
+</html>
+
