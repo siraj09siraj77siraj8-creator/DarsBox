@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DarsBox</title>
+  <style>
+    :root {
+      --bg-1: #09182b;
+      --bg-2: #0f3652;
+      --blue: #0b57b7;
+      --teal: #00c4b4;
+      --text: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    .splash {
+      position: relative;
+      height: 100%;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background:
+        radial-gradient(circle at 22% 22%, rgba(11, 87, 183, 0.35), transparent 46%),
+        radial-gradient(circle at 78% 78%, rgba(0, 196, 180, 0.25), transparent 48%),
+        linear-gradient(155deg, var(--bg-1), var(--bg-2));
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .splash.fade-out {
+      opacity: 0;
+      transform: scale(1.04);
+      pointer-events: none;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      animation: entrance 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .icon-wrap {
+      width: 152px;
+      height: 152px;
+      border-radius: 38px;
+      padding: 14px;
+      background: #ffffff;
+      border: 2px solid rgba(255, 255, 255, 0.7);
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.38),
+        0 0 0 6px rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: float 3.2s ease-in-out infinite;
+    }
+
+    .icon-wrap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .title {
+      font-size: clamp(2rem, 5vw, 2.8rem);
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      color: var(--text);
+      direction: ltr;
+      text-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .title span {
+      color: #2ce6d8;
+    }
+
+    .loader-bar {
+      width: 136px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+      margin-top: 4px;
+    }
+
+    .loader-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #3b82f6, #00c4b4);
+      animation: fillBar 4s linear forwards;
+    }
+
+    @keyframes entrance {
+      from { opacity: 0; transform: translateY(18px) scale(0.94); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes fillBar {
+      from { width: 0%; }
+      to { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <main class="splash" id="splash">
+    <div class="brand">
+      <div class="icon-wrap">
+        <svg viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="DarsBox Icon">
+          <defs>
+            <linearGradient id="boxBlue" x1="25" y1="70" x2="80" y2="140" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#0b57b7"/>
+              <stop offset="100%" stop-color="#083d82"/>
+            </linearGradient>
+            <linearGradient id="boxTeal" x1="80" y1="70" x2="135" y2="140" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#00c4b4"/>
+              <stop offset="100%" stop-color="#008c84"/>
+            </linearGradient>
+          </defs>
+
+          <!-- تیشکێن سەر کتێبێ -->
+          <path d="M80 18V34M61 24L67 37M99 24L93 37" stroke="#00a99d" stroke-width="5" stroke-linecap="round"/>
+
+          <!-- قەلەم -->
+          <path d="M31 46L43 38L58 64L46 72L31 46Z" fill="#0b57b7"/>
+          <path d="M47 73L59 65L63 77L47 73Z" fill="#0b57b7"/>
+
+          <!-- گلوپ -->
+          <circle cx="122" cy="45" r="14" fill="#00a99d"/>
+          <path d="M116 58H128L125 67H119L116 58Z" fill="#0b57b7"/>
+          <path d="M122 20V26M104 28L108 32M140 28L136 32" stroke="#00a99d" stroke-width="3.5" stroke-linecap="round"/>
+
+          <!-- کتێبا ڤەکری -->
+          <path d="M80 46C67 39 54 40 44 45V71C54 66 67 66 80 74C93 66 106 66 116 71V45C106 40 93 39 80 46Z" fill="#0b57b7"/>
+          <path d="M51 51C59 48 67 48 75 53V65C67 61 59 61 51 64V51ZM109 51C101 48 93 48 85 53V65C93 61 101 61 109 64V51Z" fill="#ffffff"/>
+
+          <!-- دەریێن سندۆقێ -->
+          <path d="M24 76L53 63L80 78L51 92L24 76Z" fill="#0b57b7"/>
+          <path d="M136 76L107 63L80 78L109 92L136 76Z" fill="#00a99d"/>
+
+          <!-- لاشێ سندۆقێ -->
+          <path d="M35 84L80 103V144L35 123V84Z" fill="url(#boxBlue)"/>
+          <path d="M125 84L80 103V144L125 123V84Z" fill="url(#boxTeal)"/>
+
+          <!-- کلاڤێ دەرچوونێ -->
+          <path d="M80 94L103 105L80 116L57 105L80 94Z" fill="#ffffff"/>
+          <path d="M66 112V122C66 126 94 126 94 122V112L80 119L66 112Z" fill="#ffffff"/>
+        </svg>
+      </div>
+      <h1 class="title">Dars<span>Box</span></h1>
+      <div class="loader-bar" aria-hidden="true">
+        <div class="loader-fill"></div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const TOTAL_TIME = 4000; // 4 چرکە
+    const FADE_TIME = 650;   // دەمێ نەرمبوونێ بەری چوونێ
+
+    setTimeout(() => {
+      document.getElementById("splash").classList.add("fade-out");
+    }, TOTAL_TIME - FADE_TIME);
+
+    setTimeout(() => {
+      window.location.href = "screen2.html";
+    }, TOTAL_TIME);
+  </script>
+</body>
+</html>
+
