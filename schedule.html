@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>DarsBox — خشتەیێ خواندنێ</title>
+  <style>
+    :root {
+      --bg: #050d18;
+      --glass: rgba(15, 35, 58, 0.58);
+      --line: rgba(255, 255, 255, 0.12);
+      --line-glow: rgba(0, 212, 198, 0.38);
+      --blue: #1d6fe8;
+      --teal: #00d4c6;
+      --accent: #00d4c6;
+      --text: #f4f8fc;
+      --muted: #b7cade;
+      --font-scale: 1;
+    }
+
+    body[data-accent="blue"] {
+      --accent: #3b82f6;
+      --line-glow: rgba(59, 130, 246, 0.42);
+    }
+
+    body[data-size="small"] {
+      --font-scale: 0.92;
+    }
+
+    body[data-size="large"] {
+      --font-scale: 1.08;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100dvh;
+      background:
+        radial-gradient(ellipse 80% 45% at 85% 0%, rgba(0, 212, 198, 0.18), transparent 60%),
+        radial-gradient(ellipse 70% 50% at 10% 85%, rgba(29, 111, 232, 0.22), transparent 65%),
+        var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      font-size: calc(14.5px * var(--font-scale));
+      padding: 10px 10px 32px;
+      line-height: 1.55;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 8px;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      max-width: 460px;
+      margin: 0 auto 10px;
+      padding: 7px 10px;
+      border-radius: 16px;
+      background: rgba(8, 20, 34, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--line);
+    }
+
+    .back {
+      text-decoration: none;
+      color: var(--text);
+      font-size: 0.84em;
+      padding: 5px 10px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--line);
+      white-space: nowrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      font-size: 0.96em;
+      direction: ltr;
+    }
+
+    .brand svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .brand span em {
+      font-style: normal;
+      color: var(--accent);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 460px;
+      margin: 0 auto;
+      display: grid;
+      gap: 9px;
+    }
+
+    .card {
+      background: var(--glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 12px;
+    }
+
+    .days-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+
+    .day-btn {
+      border: 1px solid var(--line);
+      background: rgba(8, 20, 34, 0.6);
+      color: var(--muted);
+      padding: 6px 4px;
+      border-radius: 11px;
+      font-size: 0.78em;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .day-btn.active {
+      background: var(--accent);
+      color: #05151b;
+      border-color: var(--accent);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 7px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .field.full {
+      grid-column: span 2;
+    }
+
+    .field label {
+      font-size: 0.74em;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .input,
+    .select {
+      width: 100%;
+      padding: 8px 9px;
+      border-radius: 11px;
+      border: 1px solid var(--line);
+      background: rgba(8, 20, 34, 0.78);
+      color: var(--text);
+      font-size: 0.84em;
+      outline: none;
+      font-family: inherit;
+    }
+
+    .input:focus,
+    .select:focus {
+      border-color: var(--accent);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 0.84em;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #05151b;
+      width: 100%;
+    }
+
+    .list-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .list-head h2 {
+      font-size: 0.92em;
+      color: var(--accent);
+    }
+
+    .btn-clear {
+      background: rgba(255, 92, 92, 0.15);
+      color: #ffd1d1;
+      border: 1px solid rgba(255, 92, 92, 0.35);
+      padding: 5px 9px;
+      font-size: 0.74em;
+      border-radius: 10px;
+    }
+
+    .items {
+      display: grid;
+      gap: 7px;
+    }
+
+    .item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 14px;
+      background: rgba(8, 20, 34, 0.62);
+      border: 1px solid var(--line);
+    }
+
+    .item.done {
+      opacity: 0.62;
+    }
+
+    .item.done .item-title {
+      text-decoration: line-through;
+    }
+
+    .item-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .check-btn {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 1.5px solid var(--accent);
+      background: transparent;
+      color: #05151b;
+      font-size: 0.78em;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+      margin-top: 2px;
+      display: grid;
+      place-items: center;
+    }
+
+    .item.done .check-btn {
+      background: var(--accent);
+    }
+
+    .item-title {
+      font-size: 0.88em;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      font-size: 0.7em;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .tag.lesson {
+      background: rgba(0, 212, 198, 0.14);
+      color: var(--accent);
+      border: 1px solid var(--line-glow);
+    }
+
+    .tag.exam {
+      background: rgba(255, 196, 77, 0.16);
+      color: #ffe39f;
+      border: 1px solid rgba(255, 196, 77, 0.38);
+    }
+
+    .item-meta {
+      font-size: 0.75em;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .mini-btn {
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      padding: 4px 9px;
+      border-radius: 9px;
+      font-size: 0.74em;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .mini-btn.del {
+      color: #ffb8b8;
+      border-color: rgba(255, 92, 92, 0.3);
+    }
+
+    .empty {
+      text-align: center;
+      padding: 18px 10px;
+      color: var(--muted);
+      font-size: 0.82em;
+      border: 1px dashed var(--line);
+      border-radius: 14px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: rgba(8, 20, 34, 0.95);
+      border: 1px solid var(--line-glow);
+      color: var(--text);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.8em;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 30;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="back" href="screen2.html">← زڤرین</a>
+    <div class="brand">
+      <svg viewBox="0 0 160 160" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M80 46C67 39 54 40 44 45V71C54 66 67 66 80 74C93 66 106 66 116 71V45C106 40 93 39 80 46Z" fill="#3b82f6"/>
+        <path d="M35 84L80 103V144L35 123V84Z" fill="#1d6fe8"/>
+        <path d="M125 84L80 103V144L125 123V84Z" fill="#00d4c6"/>
+        <path d="M80 94L103 105L80 116L57 105L80 94Z" fill="#ffffff"/>
+      </svg>
+      <span>Dars<em>Box</em></span>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <div class="days-bar" id="daysBar" role="tablist" aria-label="ڕۆژێن حەفتیێ"></div>
+    </section>
+
+    <section class="card">
+      <form class="form-grid" id="scheduleForm">
+        <div class="field">
+          <label for="subjectInput">ناڤێ وانەیێ</label>
+          <input type="text" class="input" id="subjectInput" placeholder="بۆ نموونە: فیزیا" required />
+        </div>
+
+        <div class="field">
+          <label for="typeSelect">جۆر</label>
+          <select class="select" id="typeSelect">
+            <option value="lesson">وانە</option>
+            <option value="exam">تاقیکرن</option>
+          </select>
+        </div>
+
+        <div class="field full">
+          <label for="noteInput">تێبینی (ئیختیاری)</label>
+          <input type="text" class="input" id="noteInput" placeholder="بۆ نموونە: بەشێ سێیێ" />
+        </div>
+
+        <div class="field full">
+          <button type="submit" class="btn btn-primary">+ زیادکرن بۆ خشتەی</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="list-head">
+        <h2 id="dayHeading">خشتەیێ شەمبی</h2>
+        <button type="button" class="btn btn-clear" id="clearDayBtn">پاقژکرن</button>
+      </div>
+      <div class="items" id="itemsList"></div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const SETTINGS_KEY = "darsbox_settings_v2";
+    const SCHEDULE_KEY = "darsbox_schedule_v1";
+
+    const DAYS = [
+      { id: "sat", label: "شەمبی" },
+      { id: "sun", label: "یەکشەمبی" },
+      { id: "mon", label: "دووشەمبی" },
+      { id: "tue", label: "سێشەمبی" },
+      { id: "wed", label: "چوارشەمبی" },
+      { id: "thu", label: "پێنجشەمبی" }
+    ];
+
+    const daysBar = document.getElementById("daysBar");
+    const scheduleForm = document.getElementById("scheduleForm");
+    const subjectInput = document.getElementById("subjectInput");
+    const typeSelect = document.getElementById("typeSelect");
+    const noteInput = document.getElementById("noteInput");
+    const dayHeading = document.getElementById("dayHeading");
+    const clearDayBtn = document.getElementById("clearDayBtn");
+    const itemsList = document.getElementById("itemsList");
+    const toast = document.getElementById("toast");
+
+    let activeDay = DAYS[0].id;
+    let schedule = loadSchedule();
+    let toastTimer = null;
+
+    function applyThemeFromStorage() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
+        document.body.dataset.accent = raw.accent || "teal";
+        document.body.dataset.size = raw.size || "medium";
+      } catch {}
+    }
+
+    function loadSchedule() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(SCHEDULE_KEY) || "{}");
+        const base = {};
+        DAYS.forEach((d) => {
+          base[d.id] = Array.isArray(raw[d.id]) ? raw[d.id] : [];
+        });
+        return base;
+      } catch {
+        const base = {};
+        DAYS.forEach((d) => { base[d.id] = []; });
+        return base;
+      }
+    }
+
+    function saveSchedule() {
+      try {
+        localStorage.setItem(SCHEDULE_KEY, JSON.stringify(schedule));
+      } catch {
+        showToast("کێشەیەک د پاشەکەوتکرنێ دا چێبوو");
+      }
+    }
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    function renderDays() {
+      daysBar.innerHTML = "";
+      DAYS.forEach((d) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "day-btn" + (d.id === activeDay ? " active" : "");
+        btn.textContent = d.label;
+        btn.addEventListener("click", () => {
+          activeDay = d.id;
+          renderDays();
+          renderItems();
+        });
+        daysBar.appendChild(btn);
+      });
+    }
+
+    function escapeHtml(text) {
+      return text
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderItems() {
+      const currentDayObj = DAYS.find((d) => d.id === activeDay);
+      dayHeading.textContent = `خشتەیێ ${currentDayObj.label}`;
+
+      const list = schedule[activeDay] || [];
+      if (!list.length) {
+        itemsList.innerHTML = `<div class="empty">چ وانە یان تاقیکرن بۆ ڤێ ڕۆژێ نینن.</div>`;
+        return;
+      }
+
+      itemsList.innerHTML = list
+        .map((item) => {
+          const badge =
+            item.type === "exam"
+              ? `<span class="tag exam">تاقیکرن</span>`
+              : `<span class="tag lesson">وانە</span>`;
+
+          return `
+            <div class="item ${item.done ? "done" : ""}" data-id="${item.id}">
+              <div class="item-top">
+                <button type="button" class="check-btn" data-action="toggle" aria-label="تەمامبوو">
+                  ${item.done ? "✓" : ""}
+                </button>
+                <div>
+                  <div class="item-title">
+                    <span>${escapeHtml(item.subject)}</span>
+                    ${badge}
+                  </div>
+                  ${item.note ? `<div class="item-meta">${escapeHtml(item.note)}</div>` : ""}
+                </div>
+              </div>
+              <button type="button" class="mini-btn del" data-action="delete">ژێبرن</button>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    scheduleForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const subject = subjectInput.value.trim();
+      if (!subject) return;
+
+      schedule[activeDay].push({
+        id: String(Date.now()) + Math.random().toString(36).slice(2, 6),
+        subject,
+        type: typeSelect.value,
+        note: noteInput.value.trim(),
+        done: false
+      });
+
+      saveSchedule();
+      renderItems();
+      subjectInput.value = "";
+      noteInput.value = "";
+      subjectInput.focus();
+      showToast("هاتە زیادکرن ✓");
+    });
+
+    itemsList.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-action]");
+      if (!btn) return;
+      const card = btn.closest(".item");
+      if (!card) return;
+      const id = card.dataset.id;
+      const action = btn.dataset.action;
+
+      if (action === "toggle") {
+        const item = schedule[activeDay].find((x) => x.id === id);
+        if (item) {
+          item.done = !item.done;
+          saveSchedule();
+          renderItems();
+        }
+      } else if (action === "delete") {
+        schedule[activeDay] = schedule[activeDay].filter((x) => x.id !== id);
+        saveSchedule();
+        renderItems();
+        showToast("هاتە ژێبرن");
+      }
+    });
+
+    clearDayBtn.addEventListener("click", () => {
+      if (!schedule[activeDay].length) return;
+      schedule[activeDay] = [];
+      saveSchedule();
+      renderItems();
+      showToast("خشتەیێ ڕۆژێ هاتە پاقژکرن");
+    });
+
+    window.addEventListener("storage", (e) => {
+      if (e.key === SETTINGS_KEY) applyThemeFromStorage();
+    });
+
+    applyThemeFromStorage();
+    renderDays();
+    renderItems();
+  </script>
+</body>
+</html>
+
