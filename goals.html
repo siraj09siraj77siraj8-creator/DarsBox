@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DarsBox — ئارمانجێن ڕۆژانە</title>
+  <style>
+    :root {
+      --bg: #050d18;
+      --glass: rgba(15, 35, 58, 0.58);
+      --line: rgba(255, 255, 255, 0.11);
+      --line-glow: rgba(0, 212, 198, 0.48);
+      --blue: #1d6fe8;
+      --teal: #00d4c6;
+      --text: #f4f8fc;
+      --muted: #8ea5bc;
+      --tap-scale: 0.955;
+      --tap-color: rgba(0, 212, 198, 0.22);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse 75% 45% at 85% 0%, rgba(0, 212, 198, 0.22), transparent 60%),
+        radial-gradient(ellipse 65% 50% at 10% 85%, rgba(29, 111, 232, 0.26), transparent 65%),
+        var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      padding: 16px 14px 42px;
+      overflow-x: hidden;
+    }
+
+    .db-pressable {
+      position: relative;
+      overflow: hidden;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      transform: translate3d(0, 0, 0) scale(1);
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .db-pressable.is-pressing {
+      transform: translate3d(0, 1px, 0) scale(var(--tap-scale));
+      border-color: var(--line-glow);
+    }
+
+    .db-ripple {
+      position: absolute;
+      border-radius: 999px;
+      background: radial-gradient(circle, var(--tap-color) 0%, transparent 72%);
+      transform: translate(-50%, -50%) scale(0);
+      pointer-events: none;
+      animation: dbRippleAnim 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes dbRippleAnim {
+      0% { opacity: 0.9; transform: translate(-50%, -50%) scale(0.15); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(2.8); }
+    }
+
+    .wrap {
+      max-width: 560px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-radius: 22px;
+      background: rgba(8, 20, 34, 0.72);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--line);
+    }
+
+    .back-btn {
+      text-decoration: none;
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--line);
+      font-size: 0.88rem;
+    }
+
+    .card {
+      background: var(--glass);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .stats-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .stats-top strong { font-size: 1.05rem; }
+    .stats-top span { color: var(--teal); font-weight: 800; font-size: 0.95rem; }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--blue), var(--teal));
+      transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 185px auto;
+      gap: 8px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(4, 12, 22, 0.88);
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    select optgroup {
+      background: #081829;
+      color: var(--teal);
+      font-weight: 700;
+    }
+
+    select option {
+      background: #050d18;
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .add-btn {
+      padding: 11px 15px;
+      border-radius: 14px;
+      border: 1px solid var(--line-glow);
+      background: linear-gradient(135deg, rgba(29, 111, 232, 0.45), rgba(0, 212, 198, 0.28));
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .filter-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+
+    .filter-btn {
+      padding: 9px 8px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      color: var(--text);
+      border-color: var(--line-glow);
+      background: rgba(0, 212, 198, 0.16);
+    }
+
+    .goal-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .goal-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 13px 14px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.035);
+    }
+
+    .goal-item.done {
+      opacity: 0.65;
+      border-color: rgba(0, 212, 198, 0.25);
+    }
+
+    .goal-main {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .check {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      border: 1.5px solid var(--teal);
+      display: grid;
+      place-items: center;
+      font-size: 0.85rem;
+      color: #04101a;
+      background: transparent;
+      flex-shrink: 0;
+    }
+
+    .goal-item.done .check {
+      background: var(--teal);
+    }
+
+    .goal-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .goal-item.done .goal-title {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .goal-tag {
+      font-size: 0.74rem;
+      color: var(--teal);
+      background: rgba(0, 212, 198, 0.12);
+      border: 1px solid rgba(0, 212, 198, 0.25);
+      padding: 4px 8px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .goal-subtag {
+      font-size: 0.68rem;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--line);
+      padding: 3px 7px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .goal-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .timer-link {
+      text-decoration: none;
+      padding: 7px 10px;
+      border-radius: 11px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 0.8rem;
+    }
+
+    .del-btn {
+      padding: 7px 10px;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 90, 90, 0.3);
+      background: rgba(255, 90, 90, 0.14);
+      color: #ffb2b2;
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+    }
+
+    .sec-btn {
+      padding: 10px 13px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 18px 8px;
+      font-size: 0.9rem;
+    }
+
+    body.no-anim .db-pressable,
+    body.no-anim .progress-fill { transition: none !important; }
+    body.no-anim .db-ripple { display: none !important; }
+
+    @media (max-width: 520px) {
+      .form-grid { grid-template-columns: 1fr 1fr; }
+      .add-btn { grid-column: span 2; }
+      .filter-bar { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <strong>ئارمانجێن ڕۆژانە · Daily Goals</strong>
+      <a class="back-btn db-pressable" href="index.html">← زڤڕین</a>
+    </header>
+
+    <section class="card">
+      <div class="stats-top">
+        <div>
+          <strong>پێشکەفتن</strong>
+          <div style="margin-top: 2px;">
+            <small id="countLabel" style="color: var(--muted);">0 ژ 0 تەمام بووینە</small>
+          </div>
+        </div>
+        <span id="pctLabel">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <form class="form-grid" id="goalForm">
+        <input id="goalInput" type="text" placeholder="بۆ نموونە: خلاسکرنا بەشێ ٣ یێ فیزیایێ" maxlength="100" required />
+        <select id="goalSubject">
+          <optgroup label="پۆلێن سەرەتایی" data-stage="primary" data-branch="">
+            <option value="زانست">زانست</option>
+            <option value="کوردی">کوردی</option>
+            <option value="عەرەبی">عەرەبی</option>
+            <option value="ئایین">ئایین</option>
+            <option value="کارامەیی">کارامەیی</option>
+            <option value="کۆمەڵایەتی">کۆمەڵایەتی</option>
+            <option value="ئینگلیزی">ئینگلیزی</option>
+            <option value="بیرکاری">بیرکاری</option>
+          </optgroup>
+          <optgroup label="ئامادەیی — زانستی" data-stage="high" data-branch="science">
+            <option value="بیرکاری">بیرکاری</option>
+            <option value="ئایین">ئایین</option>
+            <option value="زیندەوەر">زیندەوەر</option>
+            <option value="فیزیا">فیزیا</option>
+            <option value="عەرەبی">عەرەبی</option>
+            <option value="کۆمپیوتەر">کۆمپیوتەر</option>
+            <option value="ئینگلیزی">ئینگلیزی</option>
+            <option value="کیمیا">کیمیا</option>
+            <option value="کوردی">کوردی</option>
+          </optgroup>
+          <optgroup label="ئامادەیی — وێژەیی" data-stage="high" data-branch="literary">
+            <option value="مێژوو">مێژوو</option>
+            <option value="ئایین">ئایین</option>
+            <option value="بیرکاری">بیرکاری</option>
+            <option value="کوردی">کوردی</option>
+            <option value="ئابوور">ئابوور</option>
+            <option value="عەرەبی">عەرەبی</option>
+            <option value="کۆمپیوتەر">کۆمپیوتەر</option>
+            <option value="ئینگلیزی">ئینگلیزی</option>
+            <option value="جوگرافی">جوگرافی</option>
+          </optgroup>
+        </select>
+        <button class="add-btn db-pressable" type="submit">زێدە بکە</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="filter-bar" role="tablist" aria-label="فیلتەرکرنا قۆناغ و بەشان">
+        <button class="filter-btn active db-pressable" data-filter="all" type="button">هەمی</button>
+        <button class="filter-btn db-pressable" data-filter="primary" type="button">سەرەتایی</button>
+        <button class="filter-btn db-pressable" data-filter="science" type="button">زانستی</button>
+        <button class="filter-btn db-pressable" data-filter="literary" type="button">وێژەیی</button>
+      </div>
+
+      <div class="goal-list" id="goalList"></div>
+      <div class="toolbar">
+        <button class="sec-btn db-pressable" id="clearDone" type="button">پاقژکرنا تەمام بووین</button>
+        <button class="sec-btn db-pressable" id="resetDay" type="button">دەستپێکرنا ڕۆژەکا نوی</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const SETTINGS_KEY = "darsbox_settings_v1";
+      const GOALS_KEY = "darsbox_daily_goals_v1";
+
+      function todayKey() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+      }
+
+      try {
+        const s = JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {};
+        if (s.accentColor) document.documentElement.style.setProperty("--teal", s.accentColor);
+        if (s.tapScale) document.documentElement.style.setProperty("--tap-scale", String(s.tapScale));
+        document.body.classList.toggle("no-anim", Boolean(s.disableAnim));
+      } catch {}
+
+      function bindPressable(el) {
+        if (el.dataset.dbBound) return;
+        el.dataset.dbBound = "1";
+        const release = () => el.classList.remove("is-pressing");
+        el.addEventListener("pointerdown", (e) => {
+          el.classList.add("is-pressing");
+          const rect = el.getBoundingClientRect();
+          const size = Math.max(rect.width, rect.height);
+          const ripple = document.createElement("span");
+          ripple.className = "db-ripple";
+          ripple.style.width = ripple.style.height = `${size}px`;
+          ripple.style.left = `${e.clientX - rect.left}px`;
+          ripple.style.top = `${e.clientY - rect.top}px`;
+          el.appendChild(ripple);
+          ripple.addEventListener("animationend", () => ripple.remove(), { once: true });
+        });
+        el.addEventListener("pointerup", release);
+        el.addEventListener("pointercancel", release);
+        el.addEventListener("pointerleave", release);
+      }
+
+      document.querySelectorAll(".db-pressable").forEach(bindPressable);
+
+      const literaryOnly = new Set(["مێژوو", "ئابوور", "جوگرافی"]);
+      const sciOnly = new Set(["زیندەوەر", "فیزیا", "کیمیا"]);
+
+      function inferStage(item) {
+        if (item.stage === "primary" || item.stage === "high") return item.stage;
+        if (typeof item.stage === "string") {
+          if (item.stage.includes("سەرەتایی")) return "primary";
+          if (item.stage.includes("ئامادەیی")) return "high";
+        }
+        if (literaryOnly.has(item.subject) || sciOnly.has(item.subject)) return "high";
+        return "primary";
+      }
+
+      function inferBranch(item) {
+        if (item.branch === "science" || item.branch === "literary") return item.branch;
+        if (item.branch === "زانستی") return "science";
+        if (item.branch === "وێژەیی") return "literary";
+        if (literaryOnly.has(item.subject)) return "literary";
+        if (sciOnly.has(item.subject)) return "science";
+        return "";
+      }
+
+      function branchLabel(branch) {
+        if (branch === "science") return "زانستی";
+        if (branch === "literary") return "وێژەیی";
+        return "";
+      }
+
+      function matchesFilter(item, filter) {
+        if (filter === "all") return true;
+        const stage = inferStage(item);
+        const branch = inferBranch(item);
+        if (filter === "primary") return stage === "primary";
+        if (filter === "science") return stage === "high" && branch === "science";
+        if (filter === "literary") return stage === "high" && branch === "literary";
+        return true;
+      }
+
+      function loadState() {
+        const today = todayKey();
+        try {
+          const parsed = JSON.parse(localStorage.getItem(GOALS_KEY));
+          if (parsed && parsed.date === today && Array.isArray(parsed.items)) {
+            parsed.items = parsed.items.map((item) => ({
+              ...item,
+              stage: inferStage(item),
+              branch: inferBranch(item)
+            }));
+            return parsed;
+          }
+        } catch {}
+        return { date: today, items: [] };
+      }
+
+      function saveState(state) {
+        localStorage.setItem(GOALS_KEY, JSON.stringify(state));
+      }
+
+      let state = loadState();
+      let activeFilter = "all";
+
+      const goalList = document.getElementById("goalList");
+      const countLabel = document.getElementById("countLabel");
+      const pctLabel = document.getElementById("pctLabel");
+      const progressFill = document.getElementById("progressFill");
+
+      document.querySelectorAll(".filter-btn").forEach((btn) => {
+        btn.onclick = () => {
+          activeFilter = btn.dataset.filter;
+          document.querySelectorAll(".filter-btn").forEach((b) => {
+            b.classList.toggle("active", b === btn);
+          });
+          render();
+        };
+      });
+
+      function render() {
+        const total = state.items.length;
+        const done = state.items.filter((x) => x.done).length;
+        const pct = total ? Math.round((done / total) * 100) : 0;
+
+        countLabel.textContent = `${done} ژ ${total} تەمام بووینە`;
+        pctLabel.textContent = `${pct}%`;
+        progressFill.style.width = `${pct}%`;
+
+        const visibleItems = state.items
+          .map((item, idx) => ({ item, idx }))
+          .filter(({ item }) => matchesFilter(item, activeFilter));
+
+        goalList.innerHTML = "";
+        if (!visibleItems.length) {
+          goalList.innerHTML = total
+            ? '<div class="empty">هیچ ئارمانجەک بۆ ڤی بەشی نینە.</div>'
+            : '<div class="empty">هیچ ئارمانجەک بۆ ئەڤرۆ نەهاتیە تۆمارکرن.</div>';
+          return;
+        }
+
+        visibleItems.forEach(({ item, idx }) => {
+          const row = document.createElement("div");
+          row.className = `goal-item ${item.done ? "done" : ""}`;
+
+          const bLabel = branchLabel(inferBranch(item));
+          const main = document.createElement("div");
+          main.className = "goal-main";
+          main.innerHTML = `
+            <span class="check">${item.done ? "✓" : ""}</span>
+            <span class="goal-title"></span>
+            <span class="goal-tag"></span>
+            ${bLabel ? '<span class="goal-subtag"></span>' : ""}
+          `;
+          main.querySelector(".goal-title").textContent = item.title;
+          main.querySelector(".goal-tag").textContent = item.subject;
+          if (bLabel) main.querySelector(".goal-subtag").textContent = bLabel;
+
+          main.onclick = () => {
+            state.items[idx].done = !state.items[idx].done;
+            saveState(state);
+            render();
+          };
+
+          const actions = document.createElement("div");
+          actions.className = "goal-actions";
+
+          const timerLink = document.createElement("a");
+          timerLink.className = "timer-link db-pressable";
+          timerLink.href = `timer.html?goal=${encodeURIComponent(item.title)}`;
+          timerLink.textContent = "⏱";
+          timerLink.title = "دەستپێکرنا تایمەری";
+
+          const delBtn = document.createElement("button");
+          delBtn.className = "del-btn db-pressable";
+          delBtn.type = "button";
+          delBtn.textContent = "✕";
+          delBtn.onclick = () => {
+            state.items.splice(idx, 1);
+            saveState(state);
+            render();
+          };
+
+          actions.append(timerLink, delBtn);
+          row.append(main, actions);
+          goalList.appendChild(row);
+          bindPressable(timerLink);
+          bindPressable(delBtn);
+        });
+      }
+
+      document.getElementById("goalForm").onsubmit = (e) => {
+        e.preventDefault();
+        const input = document.getElementById("goalInput");
+        const select = document.getElementById("goalSubject");
+        const subject = select.value;
+        const optgroup = select.selectedOptions[0]?.parentElement;
+        const stage = optgroup?.dataset.stage === "high" ? "high" : "primary";
+        const branch = optgroup?.dataset.branch || "";
+        const title = input.value.trim();
+        if (!title) return;
+
+        state.items.unshift({
+          id: Date.now(),
+          title,
+          subject,
+          stage,
+          branch,
+          done: false
+        });
+        saveState(state);
+        input.value = "";
+        render();
+      };
+
+      document.getElementById("clearDone").onclick = () => {
+        state.items = state.items.filter((x) => !x.done);
+        saveState(state);
+        render();
+      };
+
+      document.getElementById("resetDay").onclick = () => {
+        state = { date: todayKey(), items: [] };
+        saveState(state);
+        render();
+      };
+
+      render();
+    })();
+  </script>
+</body>
+</html>
+
